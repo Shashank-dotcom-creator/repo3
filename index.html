@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111312">
+    <meta name="description" content="A daily, data-led overview of liquid ASX shares and market close.">
+    <title>Closing Bell — ASX Daily Brief</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="static-config.js" defer></script>
+    <script src="dashboard.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Closing Bell home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>closing<span class="brand-light">bell</span></span>
+        <span class="brand-divider"></span>
+        <span class="brand-sub">ASX DAILY BRIEF</span>
+      </a>
+      <div class="topbar-right">
+        <span class="market-status"><span class="status-dot"></span><span id="market-status-text">CONNECTING</span></span>
+        <button class="button button-quiet" id="refresh-button" type="button">
+          <span class="refresh-icon" aria-hidden="true">↻</span>
+          <span id="refresh-label">Refresh data</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <nav class="primary-tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" id="market-tab" aria-controls="market-view" aria-selected="true" class="selected" data-major-tab="market">Daily market brief</button>
+        <button type="button" role="tab" id="all-stocks-tab" aria-controls="all-stocks-view" aria-selected="false" data-major-tab="all-stocks">All ASX companies</button>
+      </nav>
+      <section id="market-view" role="tabpanel" aria-labelledby="market-tab" data-major-panel="market">
+      <section class="masthead">
+        <div class="masthead-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span>THE AUSTRALIAN MARKET, DISTILLED</p>
+          <h1>Read the close.<br><span>Find the signal.</span></h1>
+          <p class="intro">A clear-eyed daily read on ASX price action, trading activity and momentum. Built on numbers, not noise.</p>
+          <div class="date-line">
+            <span class="calendar-icon" aria-hidden="true">▦</span>
+            <span>MARKET CLOSE</span>
+            <strong id="market-date">Waiting for market data</strong>
+          </div>
+        </div>
+        <div class="hero-graphic" aria-label="ASX 200 index level and 60-session performance chart">
+          <div class="hero-graphic-label"><span>ASX 200 · INDEX LEVEL</span><span>60 TRADING SESSIONS</span></div>
+          <div class="hero-chart-summary">
+            <strong id="hero-chart-change">Waiting for index data</strong>
+            <span id="hero-chart-period">60-session change</span>
+          </div>
+          <div id="hero-index-chart" class="hero-index-chart" role="img" aria-label="ASX 200 index level over the latest 60 trading sessions"></div>
+          <div class="hero-graphic-foot"><span id="hero-chart-range">— to —</span><span id="hero-chart-asof">—</span></div>
+        </div>
+      </section>
+
+      <nav class="session-tabs" aria-label="Market session results">
+        <button type="button" data-day="latest" aria-pressed="true" class="selected">Latest close</button>
+        <button type="button" data-day="previous" aria-pressed="false" disabled>Previous session</button>
+        <span id="session-caption">Choose a market session</span>
+      </nav>
+
+      <section class="market-strip" aria-label="Market summary">
+        <article class="market-index">
+          <div class="index-title"><span class="index-symbol">◎</span><span>ASX 200</span><span class="index-market">S&amp;P/ASX 200</span></div>
+          <div class="index-main">
+            <div>
+              <div id="index-value" class="index-value">—</div>
+              <div id="index-change" class="index-change">Waiting for latest close</div>
+            </div>
+            <div id="index-chart" class="index-chart" aria-label="ASX 200 recent price trend"></div>
+          </div>
+        </article>
+        <article class="strip-stat">
+          <span class="stat-label">COVERED SHARES</span>
+          <strong id="covered-count">—</strong>
+          <span class="stat-note">LIQUID ASX UNIVERSE</span>
+        </article>
+        <article class="strip-stat">
+          <span class="stat-label">ADVANCING</span>
+          <strong id="advancing-count" class="positive-text">—</strong>
+          <span class="stat-note">UP ON THE DAY</span>
+        </article>
+        <article class="strip-stat">
+          <span class="stat-label">DECLINING</span>
+          <strong id="declining-count" class="negative-text">—</strong>
+          <span class="stat-note">DOWN ON THE DAY</span>
+        </article>
+      </section>
+
+      <section class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span>THE DAILY RANKINGS</p>
+          <h2>Three ways to read the market.</h2>
+        </div>
+        <label class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input id="stock-search" type="search" placeholder="Find a company or ticker" autocomplete="off">
+          <kbd>⌘ K</kbd>
+        </label>
+      </section>
+
+      <section class="ranking-grid" aria-label="Daily ASX stock rankings">
+        <article class="ranking-card winners-card">
+          <header class="card-heading">
+            <div class="card-title-row"><span class="rank-icon rank-up" aria-hidden="true">↗</span><h3>Leaders</h3><span class="rank-count">TOP 05</span></div>
+            <p>Biggest daily price advances</p>
+          </header>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>COMPANY</th><th class="align-right">CLOSE</th><th class="align-right">DAY</th></tr></thead>
+              <tbody id="leaders-list"><tr><td colspan="3" class="table-empty">Loading market data…</td></tr></tbody>
+            </table>
+          </div>
+          <footer class="card-foot"><span>RANKED BY DAILY CHANGE</span><span class="legend-dot green-dot"></span></footer>
+        </article>
+
+        <article class="ranking-card losers-card">
+          <header class="card-heading">
+            <div class="card-title-row"><span class="rank-icon rank-down" aria-hidden="true">↘</span><h3>Laggards</h3><span class="rank-count">BOTTOM 05</span></div>
+            <p>Largest daily price declines</p>
+          </header>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>COMPANY</th><th class="align-right">CLOSE</th><th class="align-right">DAY</th></tr></thead>
+              <tbody id="laggards-list"><tr><td colspan="3" class="table-empty">Loading market data…</td></tr></tbody>
+            </table>
+          </div>
+          <footer class="card-foot"><span>RANKED BY DAILY CHANGE</span><span class="legend-dot red-dot"></span></footer>
+        </article>
+
+        <article class="ranking-card watchlist-card">
+          <header class="card-heading">
+            <div class="card-title-row"><span class="rank-icon rank-watch" aria-hidden="true">✳</span><h3>Momentum watch</h3><span class="rank-count">TOP 05</span></div>
+            <p>Trend, liquidity and risk-adjusted momentum</p>
+          </header>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>COMPANY</th><th class="align-right">SCORE</th><th class="align-right">RISK</th></tr></thead>
+              <tbody id="promising-list"><tr><td colspan="3" class="table-empty">Loading market data…</td></tr></tbody>
+            </table>
+          </div>
+          <footer class="card-foot"><span>FORMULA-BASED · NOT A FORECAST</span><span class="legend-dot gold-dot"></span></footer>
+        </article>
+      </section>
+
+      <div id="market-detail-anchor"></div>
+      <section class="detail-section" id="detail-section" aria-live="polite">
+        <div class="detail-placeholder" id="detail-placeholder">
+          <span class="detail-placeholder-mark">↗</span>
+          <div><strong>Choose a stock to inspect its trend.</strong><p>Click any row above for recent price history, turnover and risk metrics.</p></div>
+          <span class="detail-hint">INTERACTIVE DETAIL</span>
+        </div>
+        <div class="detail-panel" id="detail-panel" hidden>
+          <div class="detail-main">
+            <div class="detail-heading">
+              <div><p class="eyebrow"><span class="eyebrow-line"></span>STOCK DETAIL</p><h3 id="detail-name">—</h3><span id="detail-symbol" class="detail-symbol">—</span></div>
+              <button type="button" class="icon-button" id="close-detail" aria-label="Close stock detail">×</button>
+            </div>
+            <div class="detail-price-row"><strong id="detail-price">—</strong><span id="detail-change">—</span><span id="detail-asof">—</span></div>
+            <div class="chart-toolbar">
+              <span>DAILY CLOSE · A$</span>
+              <div class="range-switch" role="group" aria-label="Chart range">
+                <button type="button" data-range="5">1W</button>
+                <button type="button" data-range="20">1M</button>
+                <button type="button" data-range="60" class="selected">3M</button>
+              </div>
+            </div>
+            <div class="detail-chart" id="detail-chart"></div>
+          </div>
+          <div class="detail-metrics">
+            <div><span>VALUE TRADED</span><strong id="detail-turnover">—</strong></div>
+            <div><span>DAILY VOLUME</span><strong id="detail-volume">—</strong></div>
+            <div><span>MARKET CAP</span><strong id="detail-market-cap">—</strong></div>
+            <div><span>20D ANNUALISED RISK</span><strong id="detail-risk">—</strong></div>
+            <div><span>20D RETURN</span><strong id="detail-return20">—</strong></div>
+            <div><span>60D DRAWDOWN</span><strong id="detail-drawdown">—</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="methodology">
+        <div class="methodology-mark">i</div>
+        <div class="methodology-copy">
+          <strong>How this screen works</strong>
+          <p id="coverage-description">Rankings use liquid ASX listings and end-of-day prices. Coverage and screening rules are shown here when data loads.</p>
+        </div>
+        <div class="methodology-meta"><span>DATA SOURCE</span><strong id="data-source">Yahoo Finance</strong></div>
+        <div class="methodology-meta"><span>LAST UPDATED</span><strong id="updated-at">Waiting</strong></div>
+      </section>
+      </section>
+
+      <section id="all-stocks-view" role="tabpanel" aria-labelledby="all-stocks-tab" data-major-panel="all-stocks" hidden>
+        <section class="section-heading explorer-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span>THE FULL ASX EQUITY INDEX</p>
+            <h2>Look up any listed company.</h2>
+            <p class="explorer-intro">Search Yahoo Finance’s ASX equity listings, including smaller and less liquid companies outside the daily rankings.</p>
+          </div>
+        </section>
+        <div class="explorer-search-row">
+          <label class="search-wrap explorer-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="company-search" type="search" placeholder="Search company name or ticker" autocomplete="off">
+            <kbd>⌘ K</kbd>
+          </label>
+          <span id="company-index-status" class="explorer-status" aria-live="polite">Loading company database…</span>
+        </div>
+        <article class="ranking-card explorer-card">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>COMPANY</th><th class="align-right">CLOSE</th><th class="align-right">DAY</th><th class="align-right">MARKET CAP</th><th class="align-right">20D RISK</th></tr></thead>
+              <tbody id="all-stocks-list"><tr><td colspan="5" class="table-empty">Loading the ASX company database…</td></tr></tbody>
+            </table>
+          </div>
+          <footer class="card-foot"><span>SEARCHES ALL LISTED ASX EQUITIES · DATA MAY BE DELAYED</span><span id="company-results-count">—</span></footer>
+        </article>
+        <div id="all-stocks-detail-anchor"></div>
+        <p class="explorer-disclaimer">This index includes ASX equity symbols returned by Yahoo Finance at refresh. Some listings may not have recent price history.</p>
+      </section>
+      <div id="notice" class="notice" role="status" hidden></div>
+    </main>
+
+    <footer class="site-footer">
+      <span>© CLOSING BELL · ASX DAILY BRIEF</span>
+      <span>MARKET DATA MAY BE DELAYED · NOT FINANCIAL ADVICE</span>
+      <span id="next-update">AUTO-REFRESHES AFTER MARKET CLOSE</span>
+    </footer>
+  </body>
+</html>
